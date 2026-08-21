@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>AgentApp</RootNamespace>
+    <AssemblyName>AgentApp</AssemblyName>
+  </PropertyGroup>
+
+  <!--
+    Package notes
+    ─────────────
+    Microsoft.SemanticKernel                       — Kernel, plugins, FunctionChoiceBehavior
+    Microsoft.SemanticKernel.Connectors.AzureOpenAI — AddAzureOpenAIChatCompletion (TokenCredential overload)
+                                                      This also brings in Azure.AI.OpenAI transitively
+                                                      at the version SK requires (>= 2.9.0-beta.1).
+    Azure.Identity     — DefaultAzureCredential (Entra ID, no keys)
+    Azure.Search.Documents — SearchClient, VectorizedQuery, SemanticSearchOptions (RAG backend)
+    M.E.Configuration.*    — appsettings.json + env var overrides
+
+    ⚠  Do NOT add an explicit "Azure.AI.OpenAI" or "OpenAI" package reference.
+       Microsoft.SemanticKernel.Connectors.AzureOpenAI controls the Azure.AI.OpenAI
+       version transitively. Pinning an older version (e.g. 2.1.0) causes
+       NU1605 "package downgrade detected" because SK requires a newer one.
+       The AzureOpenAIClient, EmbeddingClient and ChatClient types are still
+       fully available — they come in through the SK connector's dependency.
+  -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.SemanticKernel"                        Version="1.77.0" />
+    <PackageReference Include="Microsoft.SemanticKernel.Connectors.AzureOpenAI" Version="1.77.0" />
+    <PackageReference Include="Azure.Identity"                                  Version="1.13.2" />
+    <PackageReference Include="Azure.Search.Documents"                           Version="11.6.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration"                      Version="9.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json"                 Version="9.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="9.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="appsettings.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

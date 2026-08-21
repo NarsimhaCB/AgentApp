@@ -1,0 +1,59 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>AgentApp.Foundry</RootNamespace>
+    <AssemblyName>AgentApp.Foundry</AssemblyName>
+    <!--
+      Microsoft.SemanticKernel.Agents.AzureAI is currently prerelease.
+      NoWarn suppresses the SKEXP experimental-API warnings these packages emit.
+    -->
+    <NoWarn>$(NoWarn);SKEXP0001;SKEXP0110;OPENAI001</NoWarn>
+  </PropertyGroup>
+
+  <!--
+    Package notes
+    ─────────────
+    ⚠  ALL Semantic Kernel packages MUST share the same version number.
+       The Agents.AzureAI preview package is tightly coupled to the exact
+       matching core SK version. Mixing versions (e.g. core 1.77.0 with
+       agents 1.55.0-preview) causes a runtime MissingMethodException because
+       the agents package calls internal methods that only exist in its
+       matching core version.
+
+       This set is aligned to the 1.60.0 family (core = 1.60.0,
+       previews = 1.60.0-preview) — a combination confirmed to work together.
+
+    Microsoft.SemanticKernel              — core kernel + plugins
+    ...Agents.Abstractions / .Core        — base agent abstractions
+    ...Agents.AzureAI                     — AzureAIAgent, AzureAIAgentThread (Foundry)
+    Azure.Search.Documents — RAG backend (reused from RagIngestionApp)
+    M.E.Configuration.*    — appsettings.json + env var overrides
+
+    ⚠  Azure.Identity is NOT pinned explicitly. SK Agents.AzureAI 1.60.0-preview
+       requires Azure.Identity >= 1.14.1; pinning an older 1.13.2 caused an
+       NU1605 downgrade error. Letting it resolve transitively gives the correct
+       version. DefaultAzureCredential is still fully available.
+       (Same principle as the Azure.AI.OpenAI lesson: let the parent own the version.)
+  -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.SemanticKernel"                Version="1.60.0" />
+    <PackageReference Include="Microsoft.SemanticKernel.Agents.Abstractions" Version="1.60.0" />
+    <PackageReference Include="Microsoft.SemanticKernel.Agents.Core"         Version="1.60.0" />
+    <PackageReference Include="Microsoft.SemanticKernel.Agents.AzureAI" Version="1.60.0-preview" />
+    <PackageReference Include="Azure.Search.Documents"                   Version="11.6.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration"                      Version="9.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json"                 Version="9.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="9.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="appsettings.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>
